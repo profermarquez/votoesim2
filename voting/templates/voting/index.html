@@ -1,0 +1,43 @@
+{% extends 'voting/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="text-center">
+        <h1 class="display-4">Bienvenido a Elecciones</h1>
+        <p class="lead">Su plataforma segura y confiable para las elecciones escolares. Participe de forma rápida y sencilla.</p>
+    </div>
+
+    <div class="row mt-5 justify-content-center">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-user-plus fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Registro Facial</h5>
+                    <p class="card-text">Antes de votar, debe registrar su rostro para verificar su identidad.</p>
+                    <a href="{% url 'register_face' %}" class="btn btn-primary">Comenzar Registro</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center border-primary">
+                <div class="card-body">
+                    <i class="fas fa-vote-yea fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Emitir Voto</h5>
+                    <p class="card-text">Una vez registrado, verifique su identidad y emita su voto de forma segura.</p>
+                    <a href="{% url 'cast_vote' %}" class="btn btn-primary">Ir a Votar</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-chart-bar fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Resultados</h5>
+                    <p class="card-text">Vea los resultados de la elección en tiempo real a medida que se cuentan los votos.</p>
+                    <a href="{% url 'results' %}" class="btn btn-primary">Ver Resultados</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

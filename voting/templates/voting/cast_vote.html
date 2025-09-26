@@ -1,0 +1,107 @@
+{% extends 'voting/base.html' %}
+
+{% block title %}Cast Vote{% endblock %}
+
+{% block content %}
+    <h1>Cast Vote</h1>
+
+    <form id="vote-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="dni">DNI:</label>
+            <input type="text" id="dni" name="dni" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label>Live Camera Feed:</label>
+            <video id="video" width="320" height="240" autoplay muted playsinline></video>
+        </div>
+
+        <div class="form-group">
+            <label for="candidate">Candidate:</label>
+            <select id="candidate" name="candidate" class="form-control" required>
+                {% for candidate in candidates %}
+                    <option value="{{ candidate.id }}">{{ candidate }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn btn-primary">Cast Vote</button>
+    </form>
+
+    <div id="message" class="mt-3"></div>
+
+    <script>
+        const video = document.getElementById('video');
+        const submitBtn = document.getElementById('submit-btn');
+        const messageDiv = document.getElementById('message');
+
+        let stream = null;
+
+        // Iniciar cámara al cargar
+        async function startCamera() {
+            messageDiv.innerHTML = `<div class="alert alert-info">Requesting camera access...</div>`;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                messageDiv.innerHTML = `<div class="alert alert-success">Camera ready! You can now cast your vote.</div>`;
+            } catch (err) {
+                console.error("Camera error:", err);
+                messageDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        Cannot access camera: ${err.message}
+                        <br><small>Ensure you're on HTTPS or localhost and have granted permission.</small>
+                    </div>`;
+            }
+        }
+
+        // Enviar voto + captura automática
+        document.getElementById('vote-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!stream) {
+                messageDiv.innerHTML = `<div class="alert alert-warning">Camera not available. Please reload the page.</div>`;
+                return;
+            }
+
+            // Capturar imagen del video actual
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // Convertir a blob y agregar al formulario
+            canvas.toBlob(async (blob) => {
+                const formData = new FormData(e.target);
+                formData.append('image', blob, 'live_face.jpg');
+
+                // Mostrar estado de carga
+                submitBtn.disabled = true;
+                messageDiv.innerHTML = `<div class="alert alert-info">Verifying face...</div>`;
+
+                try {
+                    const response = await fetch('', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        messageDiv.innerHTML = `<div class="alert alert-success">${result.success}</div>`;
+                    } else {
+                        messageDiv.innerHTML = `<div class="alert alert-danger">${result.error}</div>`;
+                        submitBtn.disabled = false;
+                    }
+                } catch (error) {
+                    messageDiv.innerHTML = `<div class="alert alert-danger">Network error: ${error.message}</div>`;
+                    submitBtn.disabled = false;
+                }
+            }, 'image/jpeg', 0.8);
+        });
+
+        // Iniciar cámara al cargar la página
+        window.addEventListener('load', startCamera);
+    </script>
+{% endblock %}

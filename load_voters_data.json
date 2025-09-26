@@ -1,0 +1,21 @@
+
+[
+    {
+        "first_name": "Juan",
+        "last_name": "Perez",
+        "dni": "12345678",
+        "locality": "Buenos Aires",
+        "registration_key": "QR-CODE-1",
+        "assigned_table": "1",
+        "course": "1A"
+    },
+    {
+        "first_name": "Maria",
+        "last_name": "Gomez",
+        "dni": "87654321",
+        "locality": "Cordoba",
+        "registration_key": "QR-CODE-2",
+        "assigned_table": "2",
+        "course": "2B"
+    }
+]

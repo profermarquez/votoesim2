@@ -1,0 +1,4 @@
+Django
+face-recognition
+dlib
+cMAKE

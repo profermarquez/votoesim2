@@ -1,0 +1,16 @@
+
+{% extends 'voting/base.html' %}
+
+{% block title %}Load Voters{% endblock %}
+
+{% block content %}
+    <h1>Load Voters</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="json_file">JSON File:</label>
+            <input type="file" id="json_file" name="json_file" class="form-control-file" accept=".json" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Load</button>
+    </form>
+{% endblock %}
